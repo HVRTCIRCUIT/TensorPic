@@ -1,0 +1,14 @@
+/build/
+/.qtcreator/
+/CMakeUserPresets.json
+/streamline/
+/runtime/*
+!/runtime/README.md
+!/runtime/README.ru.md
+*.onnx
+*.dll
+*.dllrtx*
+*.addon64
+*.exe
+*.lib
+*.pdb

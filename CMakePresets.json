@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "local-release",
+      "displayName": "TensorPic Local Release",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/native",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TENSORPIC_PORTABLE": "ON",
+        "TENSORPIC_LOCAL_APP_DIR": "${sourceDir}/build/app",
+        "TENSORPIC_ORT_DML": "${sourceDir}/runtime/sdk/ort-dml-1.24.4",
+        "TENSORPIC_DIRECTML": "${sourceDir}/runtime/sdk/directml-1.15.4"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "local-release",
+      "hidden": true,
+      "configurePreset": "local-release",
+      "targets": ["tensorpic-local-app"]
+    }
+  ]
+}
