@@ -4,7 +4,6 @@
 #include <QFileInfo>
 #include <QTemporaryDir>
 #include <QDebug>
-#include <QRegularExpression>
 #include <vector>
 #include "dlss/ngx_abi.h"
 #include "dlss/nr_calls.h"
@@ -195,11 +194,10 @@ void DLSSRuntime::init(const QString &directory, RuntimeMode mode)
     const QDir folder(selection.isFile() ? selection.absolutePath() : selection.absoluteFilePath());
     const bool direct = mode == RuntimeMode::Direct;
     s.direct = direct;
-    const auto original = folder.filePath("nvngx_dlssnr.dllrtx50xx");
-    const bool useOriginal = direct && QRegularExpression("RTX 50[0-9]{2}", QRegularExpression::CaseInsensitiveOption)
-                                         .match(gpu.adapterName()).hasMatch() && QFileInfo(original).isFile();
-    s.expectedPath = QFileInfo(selection.isFile() ? selection.absoluteFilePath() :
-                               useOriginal ? original : folder.filePath("nvngx_dlssnr.dll")).canonicalFilePath();
+    const QString runtimeName = QStringLiteral("nvngx_dlssnr.dll");
+    if (selection.isFile() && selection.fileName().compare(runtimeName, Qt::CaseInsensitive) != 0)
+        fail("Rename the selected NR runtime to nvngx_dlssnr.dll before selecting it");
+    s.expectedPath = QFileInfo(folder.filePath(runtimeName)).canonicalFilePath();
     if (s.expectedPath.isEmpty())
         fail("nvngx_dlssnr.dll is missing from the selected runtime directory");
     qInfo("NR backend: %s", direct ? "direct D3D12 snippet" : "driver NGX");

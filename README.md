@@ -6,14 +6,24 @@ A local image editor for Windows x64 built with Qt 6 and Direct3D 12. It uses NV
 
 ## Getting started
 
-Launch `build/app/TensorPic.exe`. In Settings, select the `streamline` directory or an individual NR runtime file. When launched from `build/app`, TensorPic automatically locates the project directory.
+Choose the NR 310.8 runtime for your GPU and place it in the project’s `streamline` folder as `nvngx_dlssnr.dll`. To switch versions, close TensorPic and replace this file.
 
-| GPU | Runtime file in streamline |
-| --- | --- |
-| GeForce RTX 20/30/40 | `nvngx_dlssnr.dll` |
-| GeForce RTX 50 | `nvngx_dlssnr.dllrtx50xx` |
+| GPU | Runtime | SHA-256 |
+| --- | --- | --- |
+| RTX 50 | NVIDIA 310.8 (original) | `E16BCF15E16E13F527491CDF7845B2FE6521A738D8F7C9C721866A8496E1FC8E` |
+| RTX 20 / 30 / 40 | ShortFuse 310.8 (compatibility build) | `E67DEE209320CDAFE0E93E45675D7AA34323A53ACC57A72B2E40A181581C989A` |
 
-When a directory is selected, TensorPic automatically selects the original runtime for RTX 50 cards if available. A specific runtime file can also be selected manually. An installed NVIDIA driver is required for NGX. Init_Ext, CreateFeature(18), EvaluateFeature(18), GPU command completion and image export have been verified on an RTX 3050 with driver 616.92. RTX 20/40/50 cards have yet to be tested locally.
+From the `streamline` folder, run this command and compare the hash with the row for your GPU.
+
+~~~powershell
+Get-FileHash .\nvngx_dlssnr.dll -Algorithm SHA256
+~~~
+
+[ShortFuse developer thread](https://discord.com/channels/1408098019194310818/1543976771920330884)
+
+Launch `build/app/TensorPic.exe`. TensorPic detects the project’s `streamline` folder automatically. In Settings you can also select a folder or enter the full path to `nvngx_dlssnr.dll`.
+
+An installed NVIDIA driver is required for NGX. Init_Ext, CreateFeature(18), EvaluateFeature(18), GPU command completion and image export have been verified on an RTX 3050 with driver 616.92. RTX 20/40/50 cards have yet to be tested locally.
 
 Click Probe in Settings, open an image and click Render. Save Image supports 1×, 2×, 3×, 4×, 6× and 8× scaling and linear-light blending with the original image.
 

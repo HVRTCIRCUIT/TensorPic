@@ -2,18 +2,28 @@
 
 [English](README.md) | Русский
 
-Локальное приложение Windows x64 / Qt 6 / Direct3D 12 для Neural Rendering (NGX Feature 18) и обработки PNG, JPEG, WebP.
+Локальный редактор изображений для Windows x64 на Qt 6 и Direct3D 12. TensorPic обрабатывает PNG, JPEG и WebP с помощью NVIDIA Neural Rendering (NGX Feature 18), позволяет настраивать эффект, просматривать результат и экспортировать карту глубины.
 
 ## Запуск
 
-Откройте build/app/TensorPic.exe. В Settings укажите папку streamline либо конкретный файл NR. При запуске из build/app папка проекта находится автоматически.
+Выберите сборку NR 310.8 для своей видеокарты и поместите её в папку `streamline` под именем `nvngx_dlssnr.dll`. Чтобы переключить сборку, закройте TensorPic и замените этот файл.
 
-| Видеокарта | Файл из streamline |
-| --- | --- |
-| GeForce RTX 20/30/40 | nvngx_dlssnr.dll |
-| GeForce RTX 50 | nvngx_dlssnr.dllrtx50xx |
+| Видеокарта | Сборка | SHA-256 |
+| --- | --- | --- |
+| RTX 50 | NVIDIA 310.8 (оригинал) | `E16BCF15E16E13F527491CDF7845B2FE6521A738D8F7C9C721866A8496E1FC8E` |
+| RTX 20 / 30 / 40 | ShortFuse 310.8 (совместимая сборка) | `E67DEE209320CDAFE0E93E45675D7AA34323A53ACC57A72B2E40A181581C989A` |
 
-В режиме выбора папки приложение выбирает оригинал для RTX 50 автоматически, с возможностью указать полный путь вручную. Установленный драйвер NVIDIA необходим для работы NGX. На RTX 3050 с драйвером 616.92 подтверждены Init_Ext, CreateFeature(18), EvaluateFeature(18), завершение GPU-команд и запись изображения. RTX 20/40/50 локально не проверены.
+Из папки `streamline` выполните команду и сравните хеш со строкой своей видеокарты.
+
+~~~powershell
+Get-FileHash .\nvngx_dlssnr.dll -Algorithm SHA256
+~~~
+
+[Тема разработчика ShortFuse](https://discord.com/channels/1408098019194310818/1543976771920330884)
+
+Запустите `build/app/TensorPic.exe`. Программа автоматически находит `streamline` в папке проекта. В Settings также можно указать папку вручную или ввести полный путь к `nvngx_dlssnr.dll`.
+
+Установленный драйвер NVIDIA необходим для работы NGX. На RTX 3050 с драйвером 616.92 подтверждены Init_Ext, CreateFeature(18), EvaluateFeature(18), завершение GPU-команд и запись изображения. RTX 20/40/50 локально не проверены.
 
 Нажмите Probe в Settings, затем откройте изображение и нажмите Render. Save Image позволяет выбрать масштаб 1×, 2×, 3×, 4×, 6× или 8× и смешать эффект с исходным изображением в линейном свете.
 
@@ -21,17 +31,7 @@
 
 ## Сборка
 
-Windows 11 x64, MSVC 2022 с Windows SDK, CMake 3.24+, Ninja, Qt 6.8+ для MSVC x64 (Quick, Quick Controls, Quick Dialogs, Shader Tools). Проверена Qt 6.12.0.
-
-В локальной настройке Qt Creator используется kit **TensorPic Local Release (Qt 6.12, MSVC 2022)**. Ctrl+B собирает цель `tensorpic-local-app`, Ctrl+R запускает приложение. `build/native` содержит кеш CMake, объектные файлы и промежуточную сборку, а исполняемые файлы, Qt и runtime DLL размещаются в `build/app`. Локальные SDK для сборки находятся в `runtime/sdk`.
-
-Если настроен собственный preset `local-msvc2022` в игнорируемом Git файле `CMakeUserPresets.json`, сборку можно выполнить из Developer PowerShell for Visual Studio (x64).
-
-~~~powershell
-cmake --preset local-msvc2022
-cmake --build --preset local-msvc2022
-.\build\app\TensorPic.exe
-~~~
+Windows 11 x64, MSVC 2022 с Windows SDK, CMake 3.24+, Ninja, Qt 6.8+ для MSVC x64 (Quick, Quick Controls, Quick Dialogs, Shader Tools). Проверена Qt 6.12.0. Сторонние runtime, SDK, модели ONNX и локальные настройки подготавливаются отдельно. См. [файлы runtime](runtime/README.ru.md).
 
 Для сборки из чистой копии проекта используйте Developer PowerShell for Visual Studio (x64). Укажите свой путь к Qt.
 
@@ -51,7 +51,16 @@ cmake -S . -B build/native "-DTENSORPIC_ORT_DML=$PWD/runtime/sdk/ort-dml-1.24.4"
 cmake --build build/native --target tensorpic-local-app
 ~~~
 
-После сборки в `build/app` размещаются Qt, плагин WebP, MSVC, собственный модуль `nvngx.dll_tensorpic_nr.dll` и ONNX Runtime DirectML при включении автоматической глубины. Сторонние runtime, SDK и модели необходимо подготовить отдельно. Параметр TENSORPIC_PORTABLE=ON предназначен для автономного размещения DLL и плагинов.
+В `build/native` находятся кеш CMake, объектные файлы и промежуточные результаты сборки. После сборки в `build/app` размещаются Qt, плагин WebP, MSVC, собственный модуль `nvngx.dll_tensorpic_nr.dll` и ONNX Runtime DirectML при включении автоматической глубины.
+
+В локальной настройке Qt Creator используется kit **TensorPic Local Release (Qt 6.12, MSVC 2022)**. Ctrl+B собирает цель `tensorpic-local-app`, Ctrl+R запускает приложение.
+
+Если настроен собственный preset `local-msvc2022` в игнорируемом Git файле `CMakeUserPresets.json`, сборку можно выполнить из Developer PowerShell for Visual Studio (x64).
+
+~~~powershell
+cmake --preset local-msvc2022
+cmake --build --preset local-msvc2022
+~~~
 
 ## CLI
 
