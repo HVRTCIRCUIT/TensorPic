@@ -63,20 +63,41 @@ ApplicationWindow {
     }
 
     header: ToolBar {
+        implicitHeight: 40
+        padding: 0
+
         RowLayout {
             anchors.fill: parent
-            anchors.margins: 5
-            Button { text: "Open Image"; onClicked: openDialog.open() }
+            anchors.margins: 4
+            spacing: 6
+            Button {
+                text: "Open Image";
+                Layout.fillHeight: true;
+                onClicked: openDialog.open()
+            }
             Button {
                 objectName: "saveImageButton"
                 text: "Save Image"
+                Layout.fillHeight: true;
                 enabled: appController.canSave
                 onClicked: saveDialog.open()
             }
-            Button { text: "Settings"; onClicked: settingsDialog.open() }
+            Button {
+                text: "Settings";
+                Layout.fillHeight: true
+                onClicked: settingsDialog.open()
+            }
             Item { Layout.fillWidth: true }
-            ToolButton { text: "Fit"; onClicked: window.resetView() }
-            Label { text: Math.round(window.zoom * 100) + "%"; rightPadding: 10 }
+            ToolButton {
+                text: "Fit";
+                Layout.fillHeight: true
+                onClicked: window.resetView()
+            }
+            Label {
+                text: Math.round(window.zoom * 100) + "%";
+                rightPadding: 10
+                Layout.alignment: Qt.AlignVCenter
+            }
         }
     }
 
