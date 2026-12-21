@@ -10,9 +10,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "TENSORPIC_PORTABLE": "ON",
-        "TENSORPIC_LOCAL_APP_DIR": "${sourceDir}/build/app",
-        "TENSORPIC_ORT_DML": "${sourceDir}/runtime/sdk/ort-dml-1.24.4",
-        "TENSORPIC_DIRECTML": "${sourceDir}/runtime/sdk/directml-1.15.4"
+        "TENSORPIC_LOCAL_APP_DIR": "${sourceDir}/build/app"
       }
     }
   ],

@@ -133,27 +133,22 @@ int main(int argc, char **argv)
                 return;
             const auto roots = engine.rootObjects();
             auto *window = roots.isEmpty() ? nullptr : qobject_cast<QQuickWindow *>(roots.first());
-            auto *depthButton = window ? window->findChild<QQuickItem *>("depthLayerButton") : nullptr;
-            auto *imageButton = window ? window->findChild<QQuickItem *>("imageLayerButton") : nullptr;
-            auto *depthImage = window ? window->findChild<QQuickItem *>("depthLayerImage") : nullptr;
-            auto *saveButton = window ? window->findChild<QQuickItem *>("saveLayerButton") : nullptr;
+            auto *saveButton = window ? window->findChild<QQuickItem *>("saveImageButton") : nullptr;
             auto *liveButton = window ? window->findChild<QQuickItem *>("livePreviewCheckbox") : nullptr;
-            if (!depthButton || !imageButton || !depthImage || !saveButton || !liveButton) {
+            if (!saveButton || !liveButton) {
                 app.exit(4);
                 return;
             }
-            const auto depthPath = QDir(exports->path()).filePath("depth.png");
             const auto imagePath = QDir(exports->path()).filePath("image.png");
-            const auto liveDepthPath = QDir(exports->path()).filePath("live-depth.png");
             if (phase == 0) {
-                if (depthButton->isVisible()) {
-                    qCritical("Depth map must be hidden before Render");
+                if (controller.canSave() || saveButton->isEnabled()) {
+                    qCritical("Image saving must be disabled before Render");
                     app.exit(4);
                     return;
                 }
                 controller.probe();
             } else if (phase == 1) {
-                if (!controller.status().contains("verified") || depthButton->isVisible()) {
+                if (!controller.status().contains("verified")) {
                     qCritical().noquote() << controller.log();
                     app.exit(4);
                     return;
@@ -161,46 +156,15 @@ int main(int argc, char **argv)
                 controller.render();
             } else if (phase == 2) {
                 qInfo().noquote() << controller.log();
-                const QImage preview(controller.renderedDepth().toLocalFile());
-                if (!controller.canSave() || preview.isNull() || !preview.isGrayscale()) {
-                    qCritical("Render did not produce a grayscale depth preview");
-                    app.exit(4);
-                    return;
-                }
-                if (!depthButton->isEnabled() && ++previewWait < 50)
-                    return;
-                if (!depthButton->isVisible() || !depthButton->isEnabled() ||
-                    !QMetaObject::invokeMethod(depthButton, "click")) {
-                    qCritical("Depth map button did not become available after Render");
-                    app.exit(4);
-                    return;
-                }
-            } else if (phase == 3) {
-                if (!depthImage->isVisible() || window->grabWindow().isNull() ||
-                    saveButton->property("text").toString() != "Save Depth") {
-                    qCritical("Depth map did not display or enable its save action");
+                if (!controller.canSave() || !saveButton->isEnabled() ||
+                    QImage(controller.result().toLocalFile()).isNull()) {
+                    qCritical("Render did not produce a saveable image");
                     app.exit(4);
                     return;
                 }
                 controller.setScale(2);
-                controller.saveDepth(QUrl::fromLocalFile(depthPath));
-            } else if (phase == 4) {
-                const QImage saved(depthPath);
-                if (!controller.canSave() || saved.format() != QImage::Format_Grayscale16 ||
-                    saved.size() != QImage(controller.original().toLocalFile()).size() * 2 ||
-                    !QMetaObject::invokeMethod(imageButton, "click")) {
-                    qCritical("Depth export failed to preserve 16-bit grayscale or output dimensions");
-                    app.exit(4);
-                    return;
-                }
-            } else if (phase == 5) {
-                if (depthImage->isVisible() || saveButton->property("text").toString() != "Save Image") {
-                    qCritical("Normal image save action was not restored");
-                    app.exit(4);
-                    return;
-                }
                 controller.save(QUrl::fromLocalFile(imagePath), 100);
-            } else if (phase == 6) {
+            } else if (phase == 3) {
                 const QImage saved(imagePath);
                 if (!controller.canSave() || saved.isNull() ||
                     saved.size() != QImage(controller.original().toLocalFile()).size() * 2 ||
@@ -210,49 +174,32 @@ int main(int argc, char **argv)
                     return;
                 }
                 controller.setTuning(0.8, 1, 1, 1, 0, 1, 1, 1, false);
-                if (!depthButton->isVisible() || !controller.canSaveDepth() || controller.canSave() ||
-                    !QMetaObject::invokeMethod(depthButton, "click")) {
-                    qCritical("Depth map disappeared when Live Preview invalidated the render");
-                    app.exit(4);
-                    return;
-                }
                 previewWait = 0;
-            } else if (phase == 7) {
+            } else if (phase == 4) {
                 if (!controller.status().contains("preview complete") && ++previewWait < 50)
                     return;
-                if (!controller.status().contains("preview complete") || !depthButton->isVisible() ||
-                    !depthImage->isVisible() || !controller.canSaveDepth() || controller.canSave() ||
-                    saveButton->property("text").toString() != "Save Depth" || !saveButton->isEnabled()) {
-                    qCritical("Depth map or its export was lost after Live Preview");
-                    app.exit(4);
-                    return;
-                }
-                controller.saveDepth(QUrl::fromLocalFile(liveDepthPath));
-            } else if (phase == 8) {
-                const QImage depth(liveDepthPath);
-                if (depth.format() != QImage::Format_Grayscale16 ||
-                    depth.size() != QImage(controller.original().toLocalFile()).size() * 2) {
-                    qCritical("Depth export failed after Live Preview");
+                if (!controller.status().contains("preview complete") ||
+                    QImage(controller.result().toLocalFile()).isNull() || controller.canSave()) {
+                    qCritical("Live Preview failed");
                     app.exit(4);
                     return;
                 }
                 controller.open(controller.original());
-                if (depthButton->isVisible() || !controller.renderedDepth().isEmpty()) {
-                    qCritical("Depth map from the previous image was not cleared");
+                if (!controller.result().isEmpty() || controller.canSave()) {
+                    qCritical("Result from the previous image was not cleared");
                     app.exit(4);
                     return;
                 }
                 previewWait = 0;
             } else {
-                if ((!controller.status().contains("preview complete") || !depthButton->isEnabled()) && ++previewWait < 50)
+                if (!controller.status().contains("preview complete") && ++previewWait < 50)
                     return;
-                const QImage depth(controller.renderedDepth().toLocalFile());
-                const bool valid = controller.status().contains("preview complete") && depthButton->isVisible() &&
-                                   depthButton->isEnabled() && !depth.isNull() && controller.canSaveDepth() && !controller.canSave();
+                const bool valid = controller.status().contains("preview complete") &&
+                                   !QImage(controller.result().toLocalFile()).isNull() && !controller.canSave();
                 if (valid)
-                    qInfo("GUI render and image/depth export passed; depth map stays available through Live Preview and reload");
+                    qInfo("GUI render, image export, Live Preview and reload passed");
                 else
-                    qCritical("Live Preview did not provide depth for the newly opened image");
+                    qCritical("Live Preview failed after reloading the image");
                 app.exit(valid ? 0 : 4);
                 timer->stop();
             }

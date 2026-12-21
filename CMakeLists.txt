@@ -9,8 +9,6 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(TENSORPIC_GUI "Build the Qt Quick application" ON)
 option(TENSORPIC_PORTABLE "Load GUI plugins from the portable package" OFF)
-set(TENSORPIC_ORT_DML "" CACHE PATH "Extracted Microsoft.ML.OnnxRuntime.DirectML NuGet package")
-set(TENSORPIC_DIRECTML "" CACHE PATH "Extracted Microsoft.AI.DirectML NuGet package")
 set(TENSORPIC_LOCAL_APP_DIR "" CACHE PATH "Local directory for the ready-to-run Windows app")
 if(TENSORPIC_LOCAL_APP_DIR)
     set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${TENSORPIC_LOCAL_APP_DIR}")
@@ -35,30 +33,6 @@ qt_add_resources(tensorpic_core gpu_shaders PREFIX "/" FILES shaders/pipeline.hl
 
 qt_add_executable(tensorpic-cli src/application/cli.cpp)
 target_link_libraries(tensorpic-cli PRIVATE tensorpic_core)
-if(TENSORPIC_ORT_DML OR TENSORPIC_DIRECTML)
-    set(ort_native "${TENSORPIC_ORT_DML}/runtimes/win-x64/native")
-    set(dml_native "${TENSORPIC_DIRECTML}/bin/x64-win")
-    foreach(required_file IN ITEMS
-            "${TENSORPIC_ORT_DML}/build/native/include/dml_provider_factory.h"
-            "${ort_native}/onnxruntime.lib"
-            "${TENSORPIC_DIRECTML}/include/DirectML.h"
-            "${dml_native}/DirectML.lib")
-        if(NOT EXISTS "${required_file}")
-            message(FATAL_ERROR "Missing optional depth dependency: ${required_file}")
-        endif()
-    endforeach()
-    target_sources(tensorpic_core PRIVATE src/depth/estimator.cpp)
-    target_compile_definitions(tensorpic_core PUBLIC TP_HAS_DEPTH_MODEL)
-    target_include_directories(tensorpic_core SYSTEM PRIVATE
-        "${TENSORPIC_ORT_DML}/build/native/include" "${TENSORPIC_DIRECTML}/include")
-    target_link_libraries(tensorpic_core PUBLIC "${ort_native}/onnxruntime.lib" "${dml_native}/DirectML.lib")
-    set(depth_dlls "${ort_native}/onnxruntime.dll" "${ort_native}/onnxruntime_providers_shared.dll"
-                   "${dml_native}/DirectML.dll")
-    add_custom_command(TARGET tensorpic-cli POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${depth_dlls} "$<TARGET_FILE_DIR:tensorpic-cli>" VERBATIM)
-    install(FILES ${depth_dlls} DESTINATION bin)
-endif()
-
 install(TARGETS tensorpic-cli RUNTIME DESTINATION bin)
 if(TENSORPIC_GUI)
     find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2 QuickDialogs2 ShaderTools)
@@ -71,9 +45,6 @@ if(TENSORPIC_GUI)
     target_link_libraries(appTensorPic PRIVATE tensorpic_core Qt6::Quick Qt6::QuickControls2 Qt6::QuickDialogs2)
     if(TENSORPIC_PORTABLE)
         target_compile_definitions(appTensorPic PRIVATE TP_PORTABLE)
-    endif()
-    if(TENSORPIC_ORT_DML)
-        target_compile_definitions(appTensorPic PRIVATE TP_HAS_DEPTH_MODEL)
     endif()
     add_dependencies(appTensorPic tensorpic-cli)
     install(TARGETS appTensorPic RUNTIME DESTINATION bin)

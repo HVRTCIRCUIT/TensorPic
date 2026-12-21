@@ -247,9 +247,9 @@ void reportGPU(const GPUContext &gpu)
           vram.usage >> 20, vram.budget >> 20, vram.dedicated >> 20);
 }
 
-QImage renderNeural(GPUContext &gpu, const QImage &input, const QImage &depth,
+QImage renderNeural(GPUContext &gpu, const QImage &input,
                     const QString &runtime, const NeuralOptions &options, int opacity, QSize output,
-                    RuntimeMode mode, QImage *depthPreview)
+                    RuntimeMode mode)
 {
     const auto size = input.size();
     if (options.layers < 1 || options.layers > 8)
@@ -267,26 +267,7 @@ QImage renderNeural(GPUContext &gpu, const QImage &input, const QImage &depth,
     auto motion = gpu.image(size, DXGI_FORMAT_R16G16_FLOAT, D3D12_RESOURCE_STATE_COPY_DEST);
 
     std::vector<float> depthPixels(static_cast<size_t>(size.width()) * size.height(), 0.5f);
-    if (!depth.isNull()) {
-        const auto gray = depth.convertToFormat(QImage::Format_Grayscale16).scaled(size, Qt::IgnoreAspectRatio,
-                                                                                   Qt::SmoothTransformation);
-        if (gray.isNull())
-            fail("Cannot allocate the depth guide");
-        if (depthPreview)
-            *depthPreview = gray;
-        for (int y = 0; y < size.height(); ++y) {
-            const auto *row = reinterpret_cast<const quint16 *>(gray.constScanLine(y));
-            for (int x = 0; x < size.width(); ++x)
-                depthPixels[static_cast<size_t>(y) * size.width() + x] = row[x] / 65535.0f;
-        }
-    } else {
-        qInfo("Depth guide: constant reversed-Z diagnostic plane");
-        if (depthPreview) {
-            *depthPreview = QImage(1, 1, QImage::Format_Grayscale16);
-            if (!depthPreview->isNull())
-                *reinterpret_cast<quint16 *>(depthPreview->scanLine(0)) = 32768;
-        }
-    }
+    qInfo("NR inputs: constant reversed-Z depth (0.5), zero motion vectors");
     gpu.begin();
     auto sourceUpload = gpu.upload(source.Get(), input.constBits(), input.bytesPerLine(), shaderRead);
     auto depthUpload = gpu.upload(z.Get(), depthPixels.data(), size.width() * sizeof(float), shaderRead);

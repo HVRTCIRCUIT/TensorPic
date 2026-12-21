@@ -5,13 +5,8 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QElapsedTimer>
-#include <QFileInfo>
-#include <QImageReader>
 #include <QThread>
 #include <cmath>
-#ifdef TP_HAS_DEPTH_MODEL
-#include "depth/estimator.h"
-#endif
 
 namespace {
 int number(const QCommandLineParser &parser, const char *key, int from, int to)
@@ -68,7 +63,7 @@ int tp::runCommand(const QStringList &arguments, std::unique_ptr<GPUContext> &co
     QCommandLineParser parser;
     parser.setApplicationDescription("D3D12 image processor and experimental NGX feature 18 diagnostics");
     parser.addHelpOption();
-    parser.addPositionalArgument("command", "info | probe | render | depth | export-depth | composite | self-test");
+    parser.addPositionalArgument("command", "info | probe | render | composite | self-test");
     parser.addOptions({
         {{"r", "runtime"}, "Folder or file for the local NR runtime.", "path"},
         {"direct-snippet", "Call the selected NR DLL directly through its experimental D3D12 ABI."},
@@ -77,12 +72,6 @@ int tp::runCommand(const QStringList &arguments, std::unique_ptr<GPUContext> &co
         {{"i", "input"}, "Input PNG, JPEG or WebP.", "filename"},
         {{"o", "output"}, "Output PNG, JPEG or WebP.", "filename"},
         {"neural", "Verified NR output from a previous render for compositing.", "filename"},
-        {"depth", "PNG depth guide, white near and black far.", "filename"},
-        {"depth-model", "Depth Anything V2 Small ONNX model for GPU depth estimation.", "filename"},
-        {"depth-cache", "Write the generated guide to this PNG before evaluating NR.", "filename"},
-        {"depth-preview", "Save the depth guide actually supplied to NR for visualization.", "filename"},
-        {"width", "Target depth export width.", "pixels"},
-        {"height", "Target depth export height.", "pixels"},
         {"scale", "Output scale factor.", "factor", "1"},
         {"opacity", "Effect opacity in percent.", "percent", "100"},
         {"frames", "Successive temporal NR evaluations.", "count", "4"},
@@ -112,29 +101,6 @@ int tp::runCommand(const QStringList &arguments, std::unique_ptr<GPUContext> &co
     QElapsedTimer elapsed;
     elapsed.start();
     try {
-        if (parser.isSet("depth-preview") &&
-            (command != "render" || QFileInfo(parser.value("depth-preview")).absoluteFilePath().compare(
-                          QFileInfo(parser.value("output")).absoluteFilePath(), Qt::CaseInsensitive) == 0))
-            tp::fail("--depth-preview requires a separate render output path");
-        if (command == "export-depth") {
-            if (parser.value("input").isEmpty() || QFileInfo(parser.value("output")).suffix().compare("png", Qt::CaseInsensitive) != 0)
-                tp::fail("Depth export requires an input map and a PNG output filename");
-            QImageReader reader(parser.value("input"), "png");
-            auto depth = reader.read();
-            if (depth.isNull())
-                tp::fail(QStringLiteral("Depth PNG: %1").arg(reader.errorString()));
-            const QSize size(number(parser, "width", 1, 16384), number(parser, "height", 1, 16384));
-            depth = depth.convertToFormat(QImage::Format_Grayscale16)
-                         .scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
-                         .convertToFormat(QImage::Format_Grayscale16);
-            if (depth.isNull())
-                tp::fail("Cannot allocate the depth export image");
-            if (QThread::currentThread()->isInterruptionRequested())
-                tp::fail("Cancelled");
-            tp::writeImage(depth, parser.value("output"));
-            qInfo("DEPTH_EXPORT_COMPLETE %dx%d (16-bit PNG)", size.width(), size.height());
-            return 0;
-        }
         if (!context)
             context = std::make_unique<GPUContext>();
         auto &gpu = *context;
@@ -155,7 +121,7 @@ int tp::runCommand(const QStringList &arguments, std::unique_ptr<GPUContext> &co
             const auto repetitions = number(parser, "repeat", 1, 16);
             for (int iteration = 0; iteration < repetitions; ++iteration) {
                 gpu.resetResourceTracking();
-                const auto result = tp::renderNeural(gpu, input, {}, parser.value("runtime"), opts, 100, {}, mode);
+                const auto result = tp::renderNeural(gpu, input, parser.value("runtime"), opts, 100, {}, mode);
                 quint64 delta = 0;
                 for (int y = 0; y < input.height(); ++y) {
                     const auto *before = input.constScanLine(y);
@@ -171,65 +137,26 @@ int tp::runCommand(const QStringList &arguments, std::unique_ptr<GPUContext> &co
             qInfo("NR_VERIFIED feature=18 mode=probe elapsed_ms=%lld", elapsed.elapsed());
             return 0;
         }
-        if (command != "render" && command != "composite" && command != "depth")
+        if (command != "render" && command != "composite")
             tp::fail("Unknown command");
         if (parser.value("input").isEmpty() || parser.value("output").isEmpty())
             tp::fail("--input and --output are required");
         auto input = tp::readImage(parser.value("input"));
-        QImage estimatedDepth;
-        if (parser.isSet("depth-model")) {
-            if (parser.isSet("depth") || command == "composite")
-                tp::fail("Choose either an ONNX depth model or a PNG guide for NR");
-#ifdef TP_HAS_DEPTH_MODEL
-            estimatedDepth = tp::estimateDepth(gpu, input, parser.value("depth-model"));
-            if (parser.isSet("depth-cache"))
-                tp::writeImage(estimatedDepth, parser.value("depth-cache"));
-#else
-            tp::fail("This build has no ONNX Runtime DirectML depth support");
-#endif
-        }
-        if (command == "depth") {
-            if (estimatedDepth.isNull())
-                tp::fail("--depth-model is required for the depth command");
-            tp::writeImage(estimatedDepth, parser.value("output"));
-            qInfo("DEPTH_COMPLETE elapsed_ms=%lld", elapsed.elapsed());
-            return 0;
-        }
         if (parser.isSet("preview") && (input.width() > 960 || input.height() > 960))
             input = input.scaled(960, 960, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         const int scale = number(parser, "scale", 1, 8);
         const int opacity = number(parser, "opacity", 0, 100);
         const auto size = tp::outputSize(input.size(), scale);
         QImage output;
-        QImage depthPreview;
         if (command == "render") {
             const auto opts = readNeuralOptions(parser);
-            QImage depth = std::move(estimatedDepth);
-            if (parser.isSet("depth")) {
-                QImageReader reader(parser.value("depth"), "png");
-                depth = reader.read();
-                if (depth.isNull())
-                    tp::fail(QStringLiteral("Depth PNG: %1").arg(reader.errorString()));
-            }
-            const bool saveDepth = parser.isSet("depth-preview");
-            const bool saveSourceGuide = saveDepth && parser.isSet("preview") && !depth.isNull();
-            output = tp::renderNeural(gpu, input, depth, parser.value("runtime"), opts, opacity, size, mode,
-                                      saveDepth && !saveSourceGuide ? &depthPreview : nullptr);
-            if (saveSourceGuide)
-                depthPreview = depth.convertToFormat(QImage::Format_Grayscale16);
+            output = tp::renderNeural(gpu, input, parser.value("runtime"), opts, opacity, size, mode);
         } else {
             output = tp::composite(gpu, input, tp::readImage(parser.value("neural")), size, opacity);
         }
         if (QThread::currentThread()->isInterruptionRequested())
             tp::fail("Cancelled");
         tp::writeImage(output, parser.value("output"));
-        if (command == "render" && parser.isSet("depth-preview")) {
-            try {
-                tp::writeImage(depthPreview, parser.value("depth-preview"));
-            } catch (const std::exception &error) {
-                qWarning("Depth preview could not be saved: %s", error.what());
-            }
-        }
         if (command == "render")
             qInfo("NR_VERIFIED feature=18 mode=render elapsed_ms=%lld", elapsed.elapsed());
         else

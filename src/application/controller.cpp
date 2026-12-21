@@ -47,20 +47,6 @@ Controller::Controller(QObject *parent) : QObject(parent)
             }
         } while (path.cdUp());
     }
-    if (hasDepthModel()) {
-        const QSettings settings;
-        depthModel_ = settings.value("depthModel").toString();
-        if (!settings.contains("depthModel") || (!depthModel_.isEmpty() && !QFileInfo::exists(depthModel_))) {
-            QDir path(QCoreApplication::applicationDirPath());
-            do {
-                const auto model = path.filePath("runtime/models/depth_anything_v2_vits_dynamic.onnx");
-                if (QFileInfo(model).isFile()) {
-                    depthModel_ = model;
-                    break;
-                }
-            } while (path.cdUp());
-        }
-    }
     status_ = tr("DLSS NR not checked");
     previousHandler = qInstallMessageHandler(routeLog);
     previewTimer_.setSingleShot(true);
@@ -113,17 +99,6 @@ QString Controller::elapsed() const
 }
 
 bool Controller::canSave() const { return !busy() && finalResult_ && !result_.isEmpty(); }
-bool Controller::canSaveDepth() const { return !busy() && !renderedDepth_.isEmpty(); }
-
-bool Controller::hasDepthModel() const
-{
-#ifdef TP_HAS_DEPTH_MODEL
-    return true;
-#else
-    return false;
-#endif
-}
-
 void Controller::setStatus(const QString &value)
 {
     status_ = value;
@@ -145,11 +120,7 @@ void Controller::load(const QImage &image)
         QFile::remove(source_);
     source_ = file;
     size_ = image.size();
-    guide_.clear();
-    if (!busy() && !cachedDepth_.isEmpty())
-        QFile::remove(cachedDepth_);
-    cachedDepth_.clear();
-    invalidate(true);
+    invalidate();
     setStatus(tr("Image ready"));
 }
 
@@ -197,26 +168,6 @@ void Controller::setRuntimePath(const QString &path)
     invalidate();
     setStatus(runtime_.isEmpty() ? tr("Select a runtime folder in Settings")
                                  : tr("Runtime selected. Probe to verify feature 18."));
-}
-
-void Controller::setGuide(const QUrl &url)
-{
-    guide_ = url.toLocalFile();
-    invalidate(true);
-    emit changed();
-}
-
-void Controller::setDepthModel(const QUrl &url)
-{
-    if (!hasDepthModel())
-        return;
-    depthModel_ = url.toLocalFile();
-    QSettings().setValue("depthModel", depthModel_);
-    if (!busy() && !cachedDepth_.isEmpty())
-        QFile::remove(cachedDepth_);
-    cachedDepth_.clear();
-    invalidate(true);
-    emit changed();
 }
 
 void Controller::setScale(int scale)
@@ -268,32 +219,18 @@ void Controller::setTuning(double intensity, double structure, double tone, doub
     emit changed();
 }
 
-void Controller::invalidate(bool depthChanged)
+void Controller::invalidate()
 {
     if (!busy() && !result_.isEmpty())
         QFile::remove(result_);
     result_.clear();
     finalResult_ = false;
-    if (depthChanged)
-        clearRenderedDepth();
     if (task_ == Task::Preview || task_ == Task::Render || task_ == Task::Probe) {
         cancelled_ = true;
         if (job_)
             job_->requestInterruption();
     }
     schedulePreview();
-}
-
-void Controller::clearRenderedDepth()
-{
-    if (!renderedDepth_.isEmpty()) {
-        if (task_ == Task::SaveDepth)
-            deferredDepth_ = renderedDepth_;
-        else
-            QFile::remove(renderedDepth_);
-    }
-    renderedDepth_.clear();
-    renderedDepthLabel_.clear();
 }
 
 void Controller::schedulePreview()
@@ -314,8 +251,7 @@ void Controller::start(Task task, QStringList arguments)
     elapsedTimer_.start();
     deadline_.start(180000 * (task == Task::Render || task == Task::Preview ? tuning_.layers : 1));
     setStatus(task == Task::Info ? tr("Reading GPU diagnostics") :
-              task == Task::Save ? tr("Compositing and saving") :
-              task == Task::SaveDepth ? tr("Saving depth map") : tr("Starting NGX feature 18"));
+              task == Task::Save ? tr("Compositing and saving") : tr("Starting NGX feature 18"));
     arguments.prepend("TensorPic");
     job_ = QThread::create([this, arguments] {
         std::function<void(const QString &)> log = [this](const QString &message) {
@@ -359,23 +295,6 @@ void Controller::startRender(bool preview)
                  << "--auto-mask" << (tuning_.autoMask ? "1" : "0");
         if (preview)
             args << "--preview" << "--frames" << "2";
-        if (!preview || renderedDepth_.isEmpty()) {
-            pendingDepth_ = temporaryImage();
-            pendingDepthLabel_ = !guide_.isEmpty() ? tr("Custom depth guide · white near, black far")
-                : !depthModel_.isEmpty() ? tr("Depth Anything V2 · white near, black far")
-                                         : tr("Flat depth guide · constant 0.5");
-            args << "--depth-preview" << pendingDepth_;
-        }
-        if (!guide_.isEmpty())
-            args << "--depth" << guide_;
-        else if (!depthModel_.isEmpty()) {
-            if (cachedDepth_.isEmpty())
-                cachedDepth_ = temporaryImage();
-            if (QFileInfo::exists(cachedDepth_))
-                args << "--depth" << cachedDepth_;
-            else
-                args << "--depth-model" << depthModel_ << "--depth-cache" << cachedDepth_;
-        }
         start(preview ? Task::Preview : Task::Render, args);
     } catch (const std::exception &e) {
         setStatus(QString::fromUtf8(e.what()));
@@ -425,19 +344,6 @@ void Controller::save(const QUrl &url, int opacity)
     }
 }
 
-void Controller::saveDepth(const QUrl &url)
-{
-    if (!canSaveDepth() || !url.isLocalFile())
-        return;
-    try {
-        const auto size = tp::outputSize(size_, scale_);
-        start(Task::SaveDepth, {"export-depth", "-i", renderedDepth_, "-o", url.toLocalFile(),
-                                "--width", QString::number(size.width()), "--height", QString::number(size.height())});
-    } catch (const std::exception &error) {
-        setStatus(QString::fromUtf8(error.what()));
-    }
-}
-
 void Controller::appendLog(const QString &message)
 {
     static const QRegularExpression frame(QStringLiteral("^NR frame (\\d+)/(\\d+)"));
@@ -482,8 +388,8 @@ void Controller::finish(int exitCode)
         status_ = detail_.isEmpty() ? tr("Processing failed (exit %1)").arg(exitCode) : detail_;
     } else if (completed == Task::Info) {
         status_ = tr("DLSS NR not checked");
-    } else if (completed == Task::Save || completed == Task::SaveDepth) {
-        status_ = completed == Task::SaveDepth ? tr("Depth map saved") : tr("Image saved");
+    } else if (completed == Task::Save) {
+        status_ = tr("Image saved");
         progress_ = 100;
     } else if (!verified_) {
         status_ = tr("Processing returned without proof of feature 18 execution");
@@ -496,14 +402,6 @@ void Controller::finish(int exitCode)
         result_ = workerResult_;
         workerResult_.clear();
         finalResult_ = completed == Task::Render;
-        if (!pendingDepth_.isEmpty()) {
-            clearRenderedDepth();
-            if (QFile::exists(pendingDepth_)) {
-                renderedDepth_ = pendingDepth_;
-                renderedDepthLabel_ = pendingDepthLabel_;
-                pendingDepth_.clear();
-            }
-        }
         status_ = finalResult_ ? tr("DLSS NR render complete") : tr("DLSS NR preview complete");
         progress_ = 100;
     } else {
@@ -512,15 +410,6 @@ void Controller::finish(int exitCode)
     if (!workerResult_.isEmpty()) {
         QFile::remove(workerResult_);
         workerResult_.clear();
-    }
-    if (!pendingDepth_.isEmpty()) {
-        QFile::remove(pendingDepth_);
-        pendingDepth_.clear();
-    }
-    pendingDepthLabel_.clear();
-    if (completed == Task::SaveDepth && !deferredDepth_.isEmpty()) {
-        QFile::remove(deferredDepth_);
-        deferredDepth_.clear();
     }
     if (progress_ != 100)
         progress_ = 0;
