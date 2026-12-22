@@ -8,7 +8,7 @@ TensorPic's original source code is licensed under [GNU General Public License v
 | --- | --- | --- |
 | Manrope, Mikhail Sharanda and project authors | [SIL Open Font License 1.1](Manrope-OFL.txt) | [Google Fonts](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/manrope) |
 | IBM Plex Mono, IBM Corp. | [SIL Open Font License 1.1](IBM-Plex-Mono-OFL.txt) | [Google Fonts](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/ibmplexmono) |
-| Material Icons Round, Google | [Apache License 2.0](Material-Icons-Apache-2.0.txt) | [Material Design Icons](https://github.com/google/material-design-icons/tree/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/font) |
+| Material Symbols Rounded, Google | [Apache License 2.0](Material-Symbols-Apache-2.0.txt) | [Material Design Icons](https://github.com/google/material-design-icons/tree/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont) |
 
 The font files are embedded unchanged in the GUI application. Their respective copyright and license statements accompany the font files and the local application build.
 

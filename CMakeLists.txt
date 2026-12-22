@@ -47,7 +47,7 @@ if(TENSORPIC_GUI)
     qt_add_resources(appTensorPic interface_fonts PREFIX "/" FILES
         resources/fonts/Manrope-Variable.ttf
         resources/fonts/IBMPlexMono-Regular.ttf
-        resources/fonts/MaterialIconsRound-Regular.otf)
+        resources/fonts/MaterialSymbolsRounded-Variable.ttf)
     target_link_libraries(appTensorPic PRIVATE tensorpic_core Qt6::Quick Qt6::QuickControls2 Qt6::QuickDialogs2)
     if(TENSORPIC_PORTABLE)
         target_compile_definitions(appTensorPic PRIVATE TP_PORTABLE)
