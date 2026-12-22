@@ -34,6 +34,8 @@ qt_add_resources(tensorpic_core gpu_shaders PREFIX "/" FILES shaders/pipeline.hl
 qt_add_executable(tensorpic-cli src/application/cli.cpp)
 target_link_libraries(tensorpic-cli PRIVATE tensorpic_core)
 install(TARGETS tensorpic-cli RUNTIME DESTINATION bin)
+install(FILES LICENSE DESTINATION bin)
+install(DIRECTORY LICENSES DESTINATION bin)
 if(TENSORPIC_GUI)
     find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2 QuickDialogs2 ShaderTools)
     qt_add_executable(appTensorPic WIN32 src/application/main.cpp
@@ -42,6 +44,10 @@ if(TENSORPIC_GUI)
     set_source_files_properties(qml/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
     qt_add_qml_module(appTensorPic URI TensorPic QML_FILES qml/Main.qml)
     qt_add_shaders(appTensorPic preview_shaders PREFIX "/" FILES shaders/preview.frag)
+    qt_add_resources(appTensorPic interface_fonts PREFIX "/" FILES
+        resources/fonts/Manrope-Variable.ttf
+        resources/fonts/IBMPlexMono-Regular.ttf
+        resources/fonts/MaterialIconsRound-Regular.otf)
     target_link_libraries(appTensorPic PRIVATE tensorpic_core Qt6::Quick Qt6::QuickControls2 Qt6::QuickDialogs2)
     if(TENSORPIC_PORTABLE)
         target_compile_definitions(appTensorPic PRIVATE TP_PORTABLE)
@@ -65,6 +71,10 @@ if(TENSORPIC_GUI)
                 "$<TARGET_FILE_DIR:appTensorPic>"
             COMMAND ${CMAKE_COMMAND} -E copy_if_different "${local_qt_conf}"
                 "$<TARGET_FILE_DIR:appTensorPic>/qt.conf"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
+                "$<TARGET_FILE_DIR:appTensorPic>/LICENSE"
+            COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/LICENSES"
+                "$<TARGET_FILE_DIR:appTensorPic>/LICENSES"
             DEPENDS appTensorPic tensorpic-cli
             COMMENT "Deploying local TensorPic app"
             VERBATIM)

@@ -4,26 +4,34 @@
 
 Локальный редактор изображений для Windows x64 на Qt 6 и Direct3D 12. TensorPic обрабатывает PNG, JPEG и WebP с помощью NVIDIA Neural Rendering (NGX Feature 18), позволяет настраивать эффект, просматривать результат и экспортировать изображение.
 
+> **Проверенная конфигурация: GeForce RTX 3050, драйвер NVIDIA 616.92.** На ней подтверждены инициализация и вычисления Feature 18, экспорт изображения и работа с единственным файлом `nvngx_dlssnr.dll` в папке runtime. Другие видеокарты и версии драйвера в TensorPic не проверены. Для проверенной конфигурации используйте драйвер 616.92. Более старые драйверы могут не инициализировать Neural Rendering. [NVIDIA официально поддерживает DLSS 5 на видеокартах RTX 50](https://research.nvidia.com/labs/adlr/DLSS5/).
+
 ## Запуск
 
-Выберите сборку NR 310.8 для своей видеокарты и поместите её в папку `streamline` под именем `nvngx_dlssnr.dll`. Чтобы переключить сборку, закройте TensorPic и замените этот файл.
+Получите NR runtime отдельно из дистрибутива, который имеете право использовать. Создайте папку `streamline` в корне проекта TensorPic, рядом с `CMakeLists.txt`. Из корня проекта выполните:
+
+~~~powershell
+New-Item -ItemType Directory -Force .\streamline
+~~~
+
+Поместите подходящий для своей видеокарты runtime по пути `streamline/nvngx_dlssnr.dll`. Это единственный файл, который нужен TensorPic из этой папки. Установленный драйвер NVIDIA предоставляет ядро NGX. Перед заменой DLL закройте TensorPic.
+
+В таблице приведены хеши SHA-256, проверенные по двум локальным файлам NR 310.8. Сборка для RTX 20/30/40 является экспериментальной сторонней модификацией с недействительной исходной цифровой подписью и без официальной поддержки NVIDIA. Получайте и используйте runtime с соблюдением применимых лицензионных условий.
 
 | Видеокарта | Сборка | SHA-256 |
 | --- | --- | --- |
 | RTX 50 | NVIDIA 310.8 (оригинал) | `E16BCF15E16E13F527491CDF7845B2FE6521A738D8F7C9C721866A8496E1FC8E` |
 | RTX 20 / 30 / 40 | ShortFuse 310.8 (совместимая сборка) | `E67DEE209320CDAFE0E93E45675D7AA34323A53ACC57A72B2E40A181581C989A` |
 
-Из папки `streamline` выполните команду и сравните хеш со строкой своей видеокарты.
+Из корня проекта выполните команду и сравните хеш со строкой своей видеокарты.
 
 ~~~powershell
-Get-FileHash .\nvngx_dlssnr.dll -Algorithm SHA256
+Get-FileHash .\streamline\nvngx_dlssnr.dll -Algorithm SHA256
 ~~~
 
 [Тема разработчика ShortFuse](https://discord.com/channels/1408098019194310818/1543976771920330884)
 
 Запустите `build/app/TensorPic.exe`. Программа автоматически находит `streamline` в папке проекта. В Settings также можно указать папку вручную или ввести полный путь к `nvngx_dlssnr.dll`.
-
-Установленный драйвер NVIDIA необходим для работы NGX. На RTX 3050 с драйвером 616.92 подтверждены Init_Ext, CreateFeature(18), EvaluateFeature(18), завершение GPU-команд и запись изображения. RTX 20/40/50 локально не проверены.
 
 Нажмите Probe в Settings, затем откройте изображение и нажмите Render. Save Image позволяет выбрать масштаб 1×, 2×, 3×, 4×, 6× или 8× и смешать эффект с исходным изображением в линейном свете.
 
@@ -73,6 +81,8 @@ PNG и WebP сохраняют альфа-канал исходника, JPEG э
 - [Архитектура](docs/architecture.ru.md)
 - [Файлы runtime](runtime/README.ru.md)
 
-## Происхождение NGX-интеграции
+## Лицензия
 
-При разработке прямого режима NR использованы сведения о контексте вызова NGX, capability parameters и ABI из [OptiScaler_DLSSNR, commit 55bdbca](https://github.com/kkyleeb21/OptiScaler_DLSSNR/tree/55bdbca2011139b07cda640ec32bd98bd8aad08f) ([GPL-3.0](https://github.com/kkyleeb21/OptiScaler_DLSSNR/blob/55bdbca2011139b07cda640ec32bd98bd8aad08f/LICENSE)). Сторонние runtime исключены из Git. Перед публичным релизом требуется проверка лицензионных условий интеграции, включая [лицензию NVIDIA DLSS SDK](https://github.com/NVIDIA/DLSS/blob/main/LICENSE.txt).
+Собственный исходный код TensorPic распространяется по [GPL-3.0-only](LICENSE). См. [лицензии и сведения об авторстве сторонних компонентов](LICENSES/README.md) для Qt, Microsoft, NVIDIA и встроенных шрифтов.
+
+This software contains source code provided by NVIDIA Corporation.

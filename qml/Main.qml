@@ -12,6 +12,7 @@ ApplicationWindow {
     minimumHeight: 560
     visible: true
     title: "TensorPic"
+    font.family: "Manrope"
 
     palette.window: "#202124"
     palette.base: "#151619"
@@ -38,7 +39,10 @@ ApplicationWindow {
         signal moved()
 
         spacing: 0
-        Label { text: control.caption + " · " + slider.value.toFixed(2) }
+        Label {
+            textFormat: Text.RichText
+            text: control.caption + " · <span style=\"font-family: 'IBM Plex Mono'\">" + slider.value.toFixed(2) + "</span>"
+        }
         Slider {
             id: slider
             Layout.fillWidth: true
@@ -95,6 +99,7 @@ ApplicationWindow {
             }
             Label {
                 text: Math.round(window.zoom * 100) + "%";
+                font.family: "IBM Plex Mono"
                 rightPadding: 10
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -150,6 +155,7 @@ ApplicationWindow {
                 TextField {
                     id: runtimePath
                     text: appController.runtime
+                    font.family: "IBM Plex Mono"
                     placeholderText: "Folder or path to nvngx_dlssnr.dll"
                     selectByMouse: true
                     Layout.fillWidth: true
@@ -172,6 +178,7 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 TextArea {
                     text: appController.log
+                    font.family: "IBM Plex Mono"
                     readOnly: true
                     selectByMouse: true
                     wrapMode: TextEdit.Wrap
@@ -343,16 +350,21 @@ ApplicationWindow {
                     Label { text: "Upscale Factor" }
                     ComboBox {
                         Layout.fillWidth: true
+                        font.family: "IBM Plex Mono"
                         model: ["1×", "2×", "3×", "4×", "6×", "8×"]
                         onActivated: index => appController.setScale(window.scales[index])
                     }
                     Label { text: "DLSS Layers" }
                     ComboBox {
                         Layout.fillWidth: true
+                        font.family: "IBM Plex Mono"
                         model: ["1×", "2×", "3×", "4×", "5×", "6×", "7×", "8×"]
                         onActivated: index => appController.setLayers(index + 1)
                     }
-                    Label { text: "Effect Opacity · " + Math.round(effectSlider.value) + "%" }
+                    Label {
+                        textFormat: Text.RichText
+                        text: "Effect Opacity · <span style=\"font-family: 'IBM Plex Mono'\">" + Math.round(effectSlider.value) + "%</span>"
+                    }
                     Slider { id: effectSlider; Layout.fillWidth: true; from: 0; to: 100; value: 100; stepSize: 1 }
 
                     Label { text: "NR Style" }
@@ -441,11 +453,13 @@ ApplicationWindow {
             spacing: 3
             Label {
                 Layout.fillWidth: true
+                font.family: "IBM Plex Mono"
                 text: appController.gpu + (appController.vram ? "   |   VRAM " + appController.vram : "")
                 elide: Text.ElideRight
             }
             Label {
                 Layout.fillWidth: true
+                font.family: "IBM Plex Mono"
                 text: "Source " + appController.sourceSize + "   |   Output " + appController.outputSize
                       + "   |   " + appController.progress + "%   |   " + appController.elapsed + "   |   " + appController.status
                 elide: Text.ElideRight

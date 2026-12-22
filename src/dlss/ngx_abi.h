@@ -4,6 +4,10 @@
 struct NgxHandle;
 struct ID3D11Resource;
 
+// ABI declarations corresponding to NVSDK_NGX_Parameter in nvsdk_ngx_params.h.
+// Copyright (c) 2019-2022 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// This software contains source code provided by NVIDIA Corporation.
+// NVIDIA material remains subject to its applicable SDK license.
 // Windows x64 NGX parameter vtable. Overload order is part of the ABI.
 struct NgxParameters {
     virtual void Set(const char *, unsigned long long) = 0;

@@ -2,6 +2,8 @@
 
 [English](architecture.md) | Русский | [README](../README.ru.md)
 
+> **Проверенная конфигурация: GeForce RTX 3050, драйвер NVIDIA 616.92.** На ней подтверждены инициализация и вычисления Feature 18, экспорт изображения и работа с единственным файлом `nvngx_dlssnr.dll` в папке runtime. Другие видеокарты и версии драйвера в TensorPic не проверены. Для проверенной конфигурации используйте драйвер 616.92. Более старые драйверы могут не инициализировать Neural Rendering. [NVIDIA официально поддерживает DLSS 5 на видеокартах RTX 50](https://research.nvidia.com/labs/adlr/DLSS5/).
+
 - GPUContext выбирает NVIDIA DXGI-адаптер, владеет D3D12 device, queue, command allocator/list и fence. Состояния собственных текстур отслеживаются при создании и переходах. При доступном debug layer проверяется AssertResourceState.
 - DLSSRuntime::init загружает установленный _nvngx.dll и локальный NR snippet по абсолютному пути. Модуль nvngx.dll_tensorpic_nr.dll обеспечивает контекст прямого вызова экспортов NR в том же процессе. Параметры модели записываются в capability map NGX с проверкой float ABI.
 - DLSSRuntime::create создаёт именно feature 18, завершает запись команд и дожидается fence до EvaluateFeature. DLSSRuntime::evaluate проверяет размеры/форматы и состояния SRV/UAV, задаёт параметры кадра и вызывает модель. После каждой оценки синхронизируется UAV и очередь GPU.

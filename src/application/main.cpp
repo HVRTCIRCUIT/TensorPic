@@ -3,6 +3,7 @@
 #include <QCommandLineParser>
 #include <QDir>
 #include <QFileInfo>
+#include <QFontDatabase>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickItem>
@@ -85,6 +86,19 @@ int main(int argc, char **argv)
     QGuiApplication app(argc, argv);
     app.setOrganizationName("TensorPic");
     app.setApplicationName("TensorPic");
+    for (const auto *path : {":/resources/fonts/Manrope-Variable.ttf",
+                            ":/resources/fonts/IBMPlexMono-Regular.ttf",
+                            ":/resources/fonts/MaterialIconsRound-Regular.otf"}) {
+        const int fontId = QFontDatabase::addApplicationFont(QString::fromLatin1(path));
+        if (fontId < 0) {
+            qWarning("Could not load bundled font: %s", path);
+            continue;
+        }
+        qInfo().noquote() << "Loaded font:" << QFontDatabase::applicationFontFamilies(fontId).join(", ");
+    }
+    auto interfaceFont = app.font();
+    interfaceFont.setFamily(QStringLiteral("Manrope"));
+    app.setFont(interfaceFont);
     QCommandLineParser parser;
     parser.addHelpOption();
     parser.addOption({"smoke-test", "Open an image, verify the layout at two window sizes, then exit."});
