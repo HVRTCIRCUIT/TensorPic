@@ -8,7 +8,7 @@
 
 ## Запуск
 
-Получите NR runtime отдельно из дистрибутива, который имеете право использовать. Создайте папку `streamline` в корне проекта TensorPic, рядом с `CMakeLists.txt`. Из корня проекта выполните:
+Получите NR runtime отдельно. Создайте папку `streamline` в корне проекта TensorPic, рядом с `CMakeLists.txt`. В корне проекта выполните команду:
 
 ~~~powershell
 New-Item -ItemType Directory -Force .\streamline
@@ -52,11 +52,11 @@ cmake --build build/native --target tensorpic-local-app
 .\build\app\TensorPic.exe
 ~~~
 
-В `build/native` находятся кеш CMake, объектные файлы и промежуточные результаты сборки. После сборки в `build/app` размещаются Qt, плагин WebP, MSVC и собственный модуль `nvngx.dll_tensorpic_nr.dll`.
+В `build/native` находятся кеш CMake, объектные файлы и промежуточные результаты сборки. В `build/app` размещаются исполняемые файлы, Qt, плагин WebP, среда выполнения MSVC и собственный модуль TensorPic `nvngx.dll_tensorpic_nr.dll`.
 
-В локальной настройке Qt Creator используется kit **TensorPic Local Release (Qt 6.12, MSVC 2022)**. Ctrl+B собирает цель `tensorpic-local-app`, Ctrl+R запускает приложение.
+В локальной настройке Qt Creator используется kit **TensorPic Local Release (Qt 6.12, MSVC 2022)**. Ctrl+B собирает цель `tensorpic-local-app`, а Ctrl+R запускает приложение.
 
-Если настроен собственный preset `local-msvc2022` в игнорируемом Git файле `CMakeUserPresets.json`, сборку можно выполнить из Developer PowerShell for Visual Studio (x64).
+Если в исключённом из Git файле `CMakeUserPresets.json` настроен собственный preset `local-msvc2022`, можно использовать следующие эквивалентные команды:
 
 ~~~powershell
 cmake --preset local-msvc2022

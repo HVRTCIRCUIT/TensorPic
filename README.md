@@ -8,7 +8,7 @@ A local image editor for Windows x64 built with Qt 6 and Direct3D 12. It uses NV
 
 ## Getting started
 
-Obtain the NR runtime separately from a distribution you are entitled to use. Create a folder named `streamline` in the TensorPic project root, next to `CMakeLists.txt`. From the project root, run:
+Obtain the NR runtime separately. Create a folder named `streamline` in the TensorPic project root, next to `CMakeLists.txt`. From the project root, run:
 
 ~~~powershell
 New-Item -ItemType Directory -Force .\streamline
