@@ -35,7 +35,7 @@ qt_add_executable(tensorpic-cli src/application/cli.cpp)
 target_link_libraries(tensorpic-cli PRIVATE tensorpic_core)
 install(TARGETS tensorpic-cli RUNTIME DESTINATION bin)
 install(FILES LICENSE DESTINATION bin)
-install(DIRECTORY LICENSES DESTINATION bin)
+install(DIRECTORY third_party DESTINATION bin)
 if(TENSORPIC_GUI)
     find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2 QuickDialogs2 ShaderTools)
     qt_add_executable(appTensorPic WIN32 src/application/main.cpp
@@ -73,8 +73,8 @@ if(TENSORPIC_GUI)
                 "$<TARGET_FILE_DIR:appTensorPic>/qt.conf"
             COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
                 "$<TARGET_FILE_DIR:appTensorPic>/LICENSE"
-            COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/LICENSES"
-                "$<TARGET_FILE_DIR:appTensorPic>/LICENSES"
+            COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/third_party"
+                "$<TARGET_FILE_DIR:appTensorPic>/third_party"
             DEPENDS appTensorPic tensorpic-cli
             COMMENT "Deploying local TensorPic app"
             VERBATIM)

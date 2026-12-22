@@ -81,6 +81,6 @@ PNG and WebP preserve the original alpha channel. JPEG is exported at quality 95
 
 ## License
 
-TensorPic’s original source code is licensed under [GPL-3.0-only](LICENSE). See [third-party notices and font licenses](LICENSES/README.md) for Qt, Microsoft, NVIDIA and the bundled fonts.
+TensorPic’s original source code is licensed under [GPL-3.0-only](LICENSE). See [third-party notices and font licenses](third_party/README.md) for Qt, Microsoft, NVIDIA and the bundled fonts.
 
 This software contains source code provided by NVIDIA Corporation.

@@ -83,6 +83,6 @@ PNG и WebP сохраняют альфа-канал исходника, JPEG э
 
 ## Лицензия
 
-Собственный исходный код TensorPic распространяется по [GPL-3.0-only](LICENSE). См. [лицензии и сведения об авторстве сторонних компонентов](LICENSES/README.md) для Qt, Microsoft, NVIDIA и встроенных шрифтов.
+Собственный исходный код TensorPic распространяется по [GPL-3.0-only](LICENSE). См. [лицензии и сведения об авторстве сторонних компонентов](third_party/README.md) для Qt, Microsoft, NVIDIA и встроенных шрифтов.
 
 This software contains source code provided by NVIDIA Corporation.
