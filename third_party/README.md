@@ -2,7 +2,7 @@
 
 TensorPic's original source code is licensed under [GNU General Public License v3.0 only (GPL-3.0-only)](../LICENSE). The components listed here retain their own license terms.
 
-## Bundled fonts
+## Fonts
 
 | Font | License | Source |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ TensorPic's original source code is licensed under [GNU General Public License v
 | IBM Plex Mono, IBM Corp. | [SIL Open Font License 1.1](IBM-Plex-Mono-OFL.txt) | [Google Fonts](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/ibmplexmono) |
 | Material Symbols Rounded, Google | [Apache License 2.0](Material-Symbols-Apache-2.0.txt) | [Material Design Icons](https://github.com/google/material-design-icons/tree/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/variablefont) |
 
-The font files are embedded unchanged in the GUI application. Their respective copyright and license statements accompany the font files and the local application build.
+Manrope and IBM Plex Mono are embedded unchanged in the GUI application. Material Symbols Rounded is retained in the source repository with its license. The license statements accompany the font files and the local application build.
 
 ## Qt and Microsoft components
 

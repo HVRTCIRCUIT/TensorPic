@@ -87,8 +87,7 @@ int main(int argc, char **argv)
     app.setOrganizationName("TensorPic");
     app.setApplicationName("TensorPic");
     for (const auto *path : {":/resources/fonts/Manrope-Variable.ttf",
-                            ":/resources/fonts/IBMPlexMono-Regular.ttf",
-                            ":/resources/fonts/MaterialSymbolsRounded-Variable.ttf"}) {
+                            ":/resources/fonts/IBMPlexMono-Regular.ttf"}) {
         const int fontId = QFontDatabase::addApplicationFont(QString::fromLatin1(path));
         if (fontId < 0) {
             qWarning("Could not load bundled font: %s", path);
