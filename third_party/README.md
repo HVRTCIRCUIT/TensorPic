@@ -14,7 +14,7 @@ The font files are embedded unchanged in the GUI application. Their respective c
 
 ## Qt and Microsoft components
 
-TensorPic uses Qt 6 Core, GUI, Quick, Quick Controls, Quick Dialogs, Shader Tools and Qt image format plugins, including WebP. Qt libraries are dynamically linked from the user's Qt installation. Qt's open-source licensing options include the GNU LGPL v3 and GNU GPL v3. See [Qt LGPL v3](Qt-LGPL-3.0.txt), [GNU GPL v3](../LICENSE), [Qt licensing](https://doc.qt.io/qt-6/licensing.html), and [third-party code in Qt](https://doc.qt.io/qt-6/licenses-used-in-qt.html), including image codecs such as libpng, libjpeg-turbo and libwebp. Qt 6.12.0 source packages are available from the [Qt source archive](https://download.qt.io/archive/qt/6.12/6.12.0/submodules/).
+TensorPic uses Qt 6 Core, GUI, Quick, Quick Controls, Quick Dialogs, Shader Tools and Qt image format plugins, including WebP. Qt libraries are dynamically linked from the user's Qt installation. Qt's open-source licensing options include the GNU LGPL v3 and GNU GPL v3. See [Qt LGPL v3](Qt-LGPL-3.0.txt), [GNU GPL v3](../LICENSE), [Qt licensing](https://doc.qt.io/qt-6/licensing.html), and [third-party code in Qt](https://doc.qt.io/qt-6/licenses-used-in-qt.html), including image codecs such as libpng, libjpeg-turbo and libwebp. Qt 6.12.1 source packages are available from the [Qt source archive](https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/).
 
 The Windows SDK and Microsoft Visual C++ runtime are subject to Microsoft's own terms. See [Visual C++ redistribution conditions](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files?view=msvc-170).
 

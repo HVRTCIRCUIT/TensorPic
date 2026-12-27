@@ -39,12 +39,12 @@ Neural Rendering обрабатывает исходное изображени�
 
 ## Сборка
 
-Windows 11 x64, MSVC 2022 с Windows SDK, CMake 3.24+, Ninja, Qt 6.8+ для MSVC x64 (Quick, Quick Controls, Quick Dialogs, Shader Tools). Проверена Qt 6.12.0. Сторонние runtime и локальные настройки подготавливаются отдельно. См. [файлы runtime](runtime/README.ru.md).
+Windows 11 x64, MSVC 2022 с Windows SDK, CMake 3.24+, Ninja, Qt 6.8+ для MSVC x64 (Quick, Quick Controls, Quick Dialogs, Shader Tools). Проверена Qt 6.12.1. Сторонние runtime и локальные настройки подготавливаются отдельно. См. [файлы runtime](runtime/README.ru.md).
 
 Для сборки из чистой копии проекта используйте Developer PowerShell for Visual Studio (x64). Укажите свой путь к Qt.
 
 ~~~powershell
-$qt = 'D:/Qt/6.12.0/msvc2022_64'
+$qt = 'D:/Qt/6.12.1/msvc2022_64'
 $app = Join-Path $PWD 'build/app'
 $env:Path = "$qt/bin;$env:Path"
 cmake -S . -B build/native -G Ninja "-DCMAKE_PREFIX_PATH=$qt" -DCMAKE_BUILD_TYPE=Release -DTENSORPIC_PORTABLE=ON "-DTENSORPIC_LOCAL_APP_DIR=$app"
@@ -54,7 +54,7 @@ cmake --build build/native --target tensorpic-local-app
 
 В `build/native` находятся кеш CMake, объектные файлы и промежуточные результаты сборки. В `build/app` размещаются исполняемые файлы, Qt, плагин WebP, среда выполнения MSVC и собственный модуль TensorPic `nvngx.dll_tensorpic_nr.dll`.
 
-В локальной настройке Qt Creator используется kit **TensorPic Local Release (Qt 6.12, MSVC 2022)**. Ctrl+B собирает цель `tensorpic-local-app`, а Ctrl+R запускает приложение.
+В локальной настройке Qt Creator используется kit **TensorPic Local Release (Qt 6.12.1, MSVC 2022)**. Ctrl+B собирает цель `tensorpic-local-app`, а Ctrl+R запускает приложение.
 
 Если в исключённом из Git файле `CMakeUserPresets.json` настроен собственный preset `local-msvc2022`, можно использовать следующие эквивалентные команды:
 

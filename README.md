@@ -39,12 +39,12 @@ Neural Rendering processes the input image with a constant reversed-Z depth of 0
 
 ## Build from source
 
-Requirements include Windows 11 x64, MSVC 2022 with the Windows SDK, CMake 3.24+, Ninja and Qt 6.8+ for MSVC x64 (Quick, Quick Controls, Quick Dialogs and Shader Tools). Qt 6.12.0 has been tested. NVIDIA runtime files and local settings must be obtained and configured separately. See [runtime files](runtime/README.md).
+Requirements include Windows 11 x64, MSVC 2022 with the Windows SDK, CMake 3.24+, Ninja and Qt 6.8+ for MSVC x64 (Quick, Quick Controls, Quick Dialogs and Shader Tools). Qt 6.12.1 has been tested. NVIDIA runtime files and local settings must be obtained and configured separately. See [runtime files](runtime/README.md).
 
 To build and deploy a ready-to-run application, open Developer PowerShell for Visual Studio (x64) in the project directory. Set the path to your Qt installation.
 
 ~~~powershell
-$qt = 'D:/Qt/6.12.0/msvc2022_64'
+$qt = 'D:/Qt/6.12.1/msvc2022_64'
 $app = Join-Path $PWD 'build/app'
 $env:Path = "$qt/bin;$env:Path"
 cmake -S . -B build/native -G Ninja "-DCMAKE_PREFIX_PATH=$qt" -DCMAKE_BUILD_TYPE=Release -DTENSORPIC_PORTABLE=ON "-DTENSORPIC_LOCAL_APP_DIR=$app"
@@ -54,7 +54,7 @@ cmake --build build/native --target tensorpic-local-app
 
 `build/native` contains the CMake cache, object files and intermediate build products. `build/app` contains the executables, Qt, the WebP plugin, MSVC runtime and the TensorPic `nvngx.dll_tensorpic_nr.dll` module.
 
-The local Qt Creator setup uses the **TensorPic Local Release (Qt 6.12, MSVC 2022)** kit. Ctrl+B builds the `tensorpic-local-app` target, and Ctrl+R launches the application. If a custom `local-msvc2022` preset has been configured in the Git-ignored `CMakeUserPresets.json`, the equivalent commands are
+The local Qt Creator setup uses the **TensorPic Local Release (Qt 6.12.1, MSVC 2022)** kit. Ctrl+B builds the `tensorpic-local-app` target, and Ctrl+R launches the application. If a custom `local-msvc2022` preset has been configured in the Git-ignored `CMakeUserPresets.json`, the equivalent commands are
 
 ~~~powershell
 cmake --preset local-msvc2022
